@@ -1,0 +1,227 @@
+﻿@model IEnumerable<WebBanMyPham.Models.Hang>
+@{
+    ViewData["Title"] = "Quản lý Sản Phẩm - Lá Beauty";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><strong>Thành công!</strong> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<script>
+    (function(){
+        try {
+            var form = document.querySelector('form[asp-action="ImportExcel"], form[action*="ImportExcel"]');
+            if (!form) {
+                console.log('Import form not found on page.');
+                return;
+            }
+
+            form.addEventListener('submit', function(e){
+                console.log('ImportExcel form submit event fired.');
+                try {
+                    console.log('Request contentType (form):', form.enctype);
+                    var input = form.querySelector('input[type=file][name="file"]');
+                    if (input) {
+                        console.log('File input exists, files length=', input.files.length);
+                        for (var i=0;i<input.files.length;i++){
+                            console.log('File['+i+']:', input.files[i].name, input.files[i].size);
+                        }
+                    } else {
+                        console.log('File input not found or has different name.');
+                    }
+                    // also log formData keys
+                    try {
+                        var fd = new FormData(form);
+                        for (var pair of fd.entries()){
+                            console.log('FormData entry:', pair[0], pair[1]);
+                        }
+                    } catch(err){ console.log('Unable to enumerate FormData:', err); }
+                } catch(err){ console.log('Error in submit handler:', err); }
+                // allow form to submit normally
+            });
+
+            // also log click on submit button
+            var btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.addEventListener('click', function(){ console.log('Upload button clicked'); });
+        } catch(ex) { console.log('Init script error', ex); }
+    })();
+</script>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 mb-4">
+        <strong>Lỗi!</strong><br />
+        @Html.Raw(TempData["Error"])
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ImportLog"] != null)
+{
+    var logPath = TempData["ImportLog"]?.ToString();
+    var fileUrl = string.Empty;
+    if (!string.IsNullOrEmpty(logPath))
+    {
+        fileUrl = (logPath.StartsWith("/") || logPath.StartsWith("\\"))
+            ? "file://" + logPath
+            : "file:///" + logPath.Replace("\\", "/");
+    }
+
+    <div class="alert alert-info alert-dismissible fade show shadow-sm rounded-3 mb-4">
+        <strong>Log import:</strong>
+        <div class="small mt-1">@logPath
+            @if (!string.IsNullOrEmpty(fileUrl))
+            {
+                <a class="ms-2" href="@fileUrl" target="_blank" rel="noopener">Mở log</a>
+            }
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ImportLogContent"] != null)
+{
+    <div class="card mb-4">
+        <div class="card-header">Nội dung log import (tạm thời)</div>
+        <div class="card-body">
+            <pre class="small" style="white-space:pre-wrap; word-break:break-word;">@Html.Raw(TempData["ImportLogContent"])</pre>
+        </div>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-box-seam me-2 text-primary"></i>Kho Sản Phẩm
+        </h4>
+        <small class="text-muted">
+            Quản lý danh sách, giá bán và thông tin sản phẩm của Lá Beauty
+        </small>
+    </div>
+
+    <div class="d-flex gap-2">
+        <form id="importForm" asp-area="Admin" asp-controller="HomeAdmin" asp-action="ImportExcel"
+              method="post" enctype="multipart/form-data" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input type="file" name="file" class="form-control form-control-sm"
+                   accept=".xlsx" style="width: 180px;" />
+
+            <button type="submit" class="btn btn-success fw-bold shadow-sm rounded-pill px-3">
+                <i class="bi bi-upload"></i>
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-dark">Tất cả sản phẩm (@(Model?.Count() ?? 0))</h6>
+        
+        <div class="input-group" style="width: 250px;">
+            <input type="text" id="txtSearch" class="form-control form-control-sm rounded-start-pill border-end-0" placeholder="Tìm tên sản phẩm...">
+            <button class="btn btn-sm btn-outline-secondary rounded-end-pill border-start-0" type="button"><i class="bi bi-search"></i></button>
+        </div>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="productTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 text-center" style="width: 5%;">#ID</th>
+                        <th style="width: 10%;">Hình Ảnh</th>
+                        <th style="width: 30%;">Tên Sản Phẩm</th>
+                        <th style="width: 15%;">Phân Loại</th>
+                        <th style="width: 15%;">Giá Bán</th>
+                        <th class="text-center pe-4" style="width: 15%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 text-center text-muted fw-bold">@item.MaHang</td>
+                                <td>
+                                    <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://via.placeholder.com/60" : item.HinhAnh)"
+                                         alt="@item.TenHang" class="rounded-3 shadow-sm border" style="width: 60px; height: 60px; object-fit: cover;" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" style="max-width: 250px;">@item.TenHang</div>
+                                    <small class="text-muted text-truncate d-block" style="max-width: 250px;">@item.MoTa</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info px-3 py-2 rounded-pill">
+                                        @(item.MaLoaiNavigation?.TenLoai ?? "Chưa phân loại")
+                                    </span>
+                                </td>
+                                <td class="text-success fw-bold fs-6">
+                                    @(item.Gia.HasValue ? item.Gia.Value.ToString("#,##0") : "0") đ
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a asp-area="Admin" asp-controller="HomeAdmin" asp-action="SuaSanPham" asp-route-id="@item.MaHang"
+                                           class="btn btn-sm btn-outline-primary rounded-circle" data-bs-toggle="tooltip" title="Sửa thông tin">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <form asp-area="Admin" asp-controller="HomeAdmin" asp-action="XoaSanPham" asp-route-id="@item.MaHang"
+                                          method="post" class="d-inline" onsubmit="return confirmDelete('@item.TenHang')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle ms-1" data-bs-toggle="tooltip" title="Xóa sản phẩm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inboxes fs-1 d-block mb-3 opacity-50"></i>
+                                Chưa có sản phẩm nào trong cửa hàng.<br />
+                                Hãy bấm "Thêm Sản Phẩm" để bắt đầu bán hàng nhé!
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Khởi tạo Tooltip của Bootstrap
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+
+            // Tìm kiếm nhanh (Client-side)
+            document.getElementById("txtSearch").addEventListener("keyup", function() {
+                var value = this.value.toLowerCase();
+                var rows = document.querySelectorAll("#productTable tbody tr");
+                
+                rows.forEach(function(row) {
+                    var text = row.innerText.toLowerCase();
+                    row.style.display = text.indexOf(value) > -1 ? "" : "none";
+                });
+            });
+        });
+
+        // Hàm xác nhận xóa
+        function confirmDelete(name) {
+            return confirm("Bạn có chắc chắn muốn xóa sản phẩm '" + name + "' không? Hành động này không thể hoàn tác.");
+        }
+    </script>
+}

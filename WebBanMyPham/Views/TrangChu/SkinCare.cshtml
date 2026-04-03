@@ -1,0 +1,280 @@
+@model IEnumerable<WebBanMyPham.Models.Hang>
+@{
+    ViewData["Title"] = "Chăm sóc da - Lá Beauty";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<style>
+    /* 1. MÀU SẮC & BIẾN CHỦ ĐẠO */
+    :root {
+        --primary-green: #a9d6bb;
+        --primary-hover: #92c4a7;
+        --text-main: #121714;
+        --text-sub: #638370;
+    }
+
+    /* 2. BANNER GIỚI THIỆU */
+    .skincare-banner {
+        background: linear-gradient(135deg, rgba(169, 214, 187, 0.3) 0%, rgba(207, 232, 213, 0.1) 100%);
+        border-radius: 2rem;
+        padding: 70px 20px;
+        margin-bottom: 50px;
+        border: 1px solid rgba(169, 214, 187, 0.2);
+    }
+
+    /* 3. BỘ LỌC SIDEBAR */
+    .filter-label-group {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #888;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    /* Custom Checkbox & Radio */
+    .form-check-input:checked {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+    .form-check-input:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 0.25rem rgba(169, 214, 187, 0.25);
+    }
+
+    .btn-outline-la-beauty {
+        color: #444;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 8px 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.3s;
+        background: white;
+    }
+    .btn-check:checked + .btn-outline-la-beauty {
+        background-color: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+    }
+
+    /* Range Slider */
+    .form-range::-webkit-slider-thumb { background: var(--primary-green); }
+    .form-range::-moz-range-thumb { background: var(--primary-green); }
+
+    /* 4. THẺ SẢN PHẨM (PRODUCT CARD) */
+    .skincare-card {
+        border: 1px solid rgba(169, 214, 187, 0.15);
+        border-radius: 1.5rem;
+        transition: all 0.4s ease;
+        background: #fff;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .skincare-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(169, 214, 187, 0.25);
+        border-color: var(--primary-green);
+    }
+
+    .img-box {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1/1; /* Ảnh vuông cho các sản phẩm chăm sóc da */
+    }
+
+    .img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .skincare-card:hover .img-box img {
+        transform: scale(1.1);
+    }
+
+    .btn-wish {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.85);
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff4d4f;
+        backdrop-filter: blur(4px);
+    }
+
+    .card-info-box {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .category-text {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--primary-green);
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .product-title-link {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-main);
+        text-decoration: none;
+        margin-bottom: 10px;
+        display: block;
+        line-height: 1.4;
+    }
+
+    .product-price-bold {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    /* Nút thêm vào giỏ */
+    .btn-add-la-beauty {
+        background-color: var(--primary-green);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+    .btn-add-la-beauty:hover {
+        background-color: var(--primary-hover);
+        color: white;
+        box-shadow: 0 5px 15px rgba(169, 214, 187, 0.3);
+    }
+</style>
+
+<div class="container mt-4">
+    <section class="skincare-banner text-center">
+        <h1 class="fw-bold display-5 mb-3">Chăm sóc da</h1>
+        <p class="text-muted fs-5 mx-auto" style="max-width: 750px;">
+            Dưỡng da dịu nhẹ với các thành phần tinh túy từ thiên nhiên. 
+            Mang lại làn da khỏe mạnh, rạng rỡ và tràn đầy sức sống mỗi ngày.
+        </p>
+    </section>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="sticky-top" style="top: 100px;">
+                <h4 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-success">filter_alt</span> Bộ lọc
+                </h4>
+
+                <div class="mb-5">
+                    <span class="filter-label-group">Dòng sản phẩm</span>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="s1" checked>
+                        <label class="form-check-label small" for="s1">Sữa rửa mặt</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="s2">
+                        <label class="form-check-label small" for="s2">Kem dưỡng ẩm</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="s3">
+                        <label class="form-check-label small" for="s3">Serum & Đặc trị</label>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <span class="filter-label-group">Theo loại da</span>
+                    <div class="d-grid gap-2">
+                        <input type="radio" class="btn-check" name="skinType" id="st1" checked>
+                        <label class="btn btn-outline-la-beauty text-start" for="st1">Da dầu & Mụn</label>
+
+                        <input type="radio" class="btn-check" name="skinType" id="st2">
+                        <label class="btn btn-outline-la-beauty text-start" for="st2">Da khô & Nhạy cảm</label>
+
+                        <input type="radio" class="btn-check" name="skinType" id="st3">
+                        <label class="btn btn-outline-la-beauty text-start" for="st3">Da hỗn hợp</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="filter-label-group">Khoảng giá</span>
+                    <input type="range" class="form-range" min="50000" max="3000000" id="priceRange">
+                    <div class="d-flex justify-content-between mt-2 fw-bold small text-muted">
+                        <span>50k</span>
+                        <span>3.000k+</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p class="text-muted mb-0">Hiển thị <strong>@(Model?.Count() ?? 0)</strong> sản phẩm</p>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-bold text-muted">Sắp xếp:</span>
+                    <select class="form-select border-0 bg-light fw-bold" style="width: 170px; border-radius: 10px;">
+                        <option>Bán chạy nhất</option>
+                        <option>Mới nhất</option>
+                        <option>Giá: Thấp đến Cao</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="skincare-card">
+                                <div class="img-box">
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang">
+                                        <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://via.placeholder.com/400" : item.HinhAnh)" alt="@item.TenHang">
+                                    </a>
+                                    <button class="btn-wish">
+                                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">favorite</span>
+                                    </button>
+                                </div>
+                                <div class="card-info-box">
+                                    <span class="category-text">@item.MaLoaiNavigation?.TenLoai</span>
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang" class="product-title-link">
+                                        @item.TenHang
+                                    </a>
+                                    <p class="text-muted small mb-3">Nuôi dưỡng làn da từ sâu bên trong.</p>
+                                    
+                                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                                        <span class="product-price-bold">@(item.Gia.HasValue ? item.Gia.Value.ToString("#,##0") : "Liên hệ") ₫</span>
+                                        <button onclick="themVaoGioAjax('@item.MaHang', this)" class="btn-add-la-beauty d-flex align-items-center gap-2">
+                                            <span class="material-symbols-outlined" style="font-size: 18px;">add_shopping_cart</span> Thêm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <span class="material-symbols-outlined display-1 text-muted opacity-25">spa</span>
+                        <p class="mt-3 fs-5 text-muted">Danh mục này hiện chưa có sản phẩm nào.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

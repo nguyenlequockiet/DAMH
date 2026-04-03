@@ -1,0 +1,283 @@
+﻿@model IEnumerable<WebBanMyPham.Models.Hang>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<style>
+    /* --- CSS THEO ĐÚNG BẢN STITCH GỐC --- */
+    .hero-section { position: relative; padding: 60px 0 100px; overflow: hidden; }
+    .blob-1 { position: absolute; top: -10%; right: -5%; width: 600px; height: 600px; background-color: rgba(207, 232, 213, 0.4); border-radius: 50%; filter: blur(100px); z-index: -1; }
+    .blob-2 { position: absolute; bottom: -10%; left: -5%; width: 400px; height: 400px; background-color: var(--warm-bg); border-radius: 50%; filter: blur(80px); z-index: -1; }
+
+    .hero-title { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 800; color: var(--text-main); line-height: 1.1; margin-bottom: 24px; letter-spacing: -1px; }
+
+    .hero-visual-card { border-radius: 2.5rem; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); position: relative; }
+    .hero-video { width: 100%; min-height: 500px; object-fit: cover; display: block; }
+    .hero-info-box { position: absolute; bottom: 30px; left: 30px; right: 30px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); padding: 15px 20px; border-radius: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+    .feature-icon { width: 64px; height: 64px; background-color: rgba(169, 214, 187, 0.2); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 2rem; transition: 0.3s; }
+    .feature-card:hover .feature-icon { background-color: var(--primary); color: white; }
+
+    /* --- CARD SẢN PHẨM (STITCH STYLE + HOVER CART) --- */
+    .product-img-box {
+        aspect-ratio: 3/4; /* Tỷ lệ dọc chuẩn của Stitch */
+        background-color: #f3f4f6; border-radius: 1.5rem; overflow: hidden; position: relative;
+    }
+    .product-img-box img {
+        width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease;
+    }
+    .product-card:hover .product-img-box img { transform: scale(1.05); }
+
+    /* Nút giỏ hàng nổi lên khi hover */
+    .btn-hover-cart {
+        position: absolute;
+        bottom: 15px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+        background-color: #ffffff;
+        color: var(--text-main);
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        opacity: 0; /* Ẩn mặc định */
+        transform: translateY(10px); /* Kéo xuống một chút */
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+
+    /* Khi lia chuột vào Card thì nút hiện ra */
+    .product-card:hover .btn-hover-cart {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .btn-hover-cart:hover {
+        background-color: var(--primary);
+        color: white;
+        transform: scale(1.1);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .collection-card {
+        min-width: 300px; aspect-ratio: 4/3; border-radius: 1.5rem; overflow: hidden; position: relative; cursor: pointer;
+    }
+    @@media (min-width: 768px) { .collection-card { min-width: 400px; } }
+    .collection-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
+    .collection-card:hover img { transform: scale(1.1); }
+    .collection-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.2); transition: 0.3s; }
+    .collection-card:hover .collection-overlay { background: rgba(0,0,0,0.1); }
+    .collection-content { position: absolute; bottom: 0; left: 0; width: 100%; padding: 30px; }
+
+    /* --- NÚT BẤM --- */
+    .btn-main { background-color: var(--primary); color: var(--text-main); font-weight: 700; padding: 12px 32px; border-radius: 50px; text-decoration: none; border: none; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center;}
+    .btn-main:hover { background-color: #98cbad; color: var(--text-main); transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(169, 214, 187, 0.4); }
+    .btn-outline-custom { background: transparent; color: var(--text-main); border: 2px solid rgba(169, 214, 187, 0.5); font-weight: 700; padding: 10px 32px; border-radius: 50px; text-decoration: none; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center;}
+    .btn-outline-custom:hover { background: rgba(169, 214, 187, 0.1); border-color: var(--primary); color: var(--text-main); }
+</style>
+
+<section class="hero-section">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+    <div class="container relative z-10">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0 pe-lg-5">
+                <span class="badge rounded-pill px-4 py-2 mb-4" style="background-color: rgba(207, 232, 213, 0.4); color: var(--text-main); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+                    Mới Nhất
+                </span>
+                <h1 class="hero-title">Hương thơm dịu dàng cho những ngày thư giãn.</h1>
+                <p class="fs-5 mb-5" style="color: var(--text-sub); max-width: 500px; line-height: 1.6;">
+                    Khám phá bộ sưu tập nước hoa tinh tế, nhẹ nhàng và đầy cảm xúc – dành riêng cho bạn.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="/?maLoai=1" class="btn-main">🌿 Khám phá nước hoa</a>
+                    <a href="#san-pham" class="btn-outline-custom">🛍 Đặt sản phẩm ngay</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual-card">
+                    <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1000&auto=format&fit=crop" class="hero-video" alt="Hero Perfume">
+                    <div class="hero-info-box shadow-sm">
+                        <div>
+                            <p class="mb-0 fw-bold fs-6" style="color: var(--text-main);">Pure Jasmine</p>
+                            <p class="mb-0 small" style="color: var(--text-sub);">Nước hoa cao cấp</p>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--primary); color: var(--text-main); font-size: 0.85rem;">2.150.000₫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background-color: var(--warm-bg);">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h3 class="fw-bold mb-3" style="color: var(--text-main); font-size: 2.2rem;">Về Lá Beauty</h3>
+            <p style="color: var(--text-sub); max-width: 700px; margin: 0 auto; line-height: 1.6;">Trải nghiệm sự thuần khiết của thiên nhiên với những sản phẩm thiết yếu được tuyển chọn kỹ lưỡng để nuôi dưỡng tâm hồn bạn.</p>
+        </div>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="feature-card text-center bg-white p-5 rounded-4 shadow-sm h-100 transition" style="transition: 0.3s;">
+                    <div class="feature-icon"><span class="material-symbols-outlined">eco</span></div>
+                    <h5 class="fw-bold mb-3" style="color: var(--text-main);">Thành phần tự nhiên</h5>
+                    <p class="small mb-0" style="color: var(--text-sub); line-height: 1.6;">Được chiết xuất từ những loài thực vật tốt nhất trên khắp thế giới, đảm bảo sự tinh khiết trong từng sản phẩm.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center bg-white p-5 rounded-4 shadow-sm h-100 transition" style="transition: 0.3s;">
+                    <div class="feature-icon"><span class="material-symbols-outlined">volunteer_activism</span></div>
+                    <h5 class="fw-bold mb-3" style="color: var(--text-main);">Dịu nhẹ cho làn da</h5>
+                    <p class="small mb-0" style="color: var(--text-sub); line-height: 1.6;">Công thức không gây dị ứng, yêu chiều làn da của bạn. An toàn cho mọi loại da.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center bg-white p-5 rounded-4 shadow-sm h-100 transition" style="transition: 0.3s;">
+                    <div class="feature-icon"><span class="material-symbols-outlined">spa</span></div>
+                    <h5 class="fw-bold mb-3" style="color: var(--text-main);">Trải nghiệm thư giãn</h5>
+                    <p class="small mb-0" style="color: var(--text-sub); line-height: 1.6;">Hương thơm dịu nhẹ đã được chứng minh khoa học giúp xoa dịu tâm trí và nâng cao tinh thần.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="san-pham" class="container py-5 mt-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h3 class="fw-bold" style="color: var(--text-main); font-size: 2.2rem;">Sản phẩm nổi bật</h3>
+            <p class="mb-0 mt-2" style="color: var(--text-sub);">Những món đồ thiết yếu được yêu thích nhất của chúng tôi trong mùa này.</p>
+        </div>
+        <a href="/?maLoai=1" class="text-decoration-none fw-bold d-none d-md-flex align-items-center gap-1" style="color: var(--primary);">
+            Xem toàn bộ nước hoa <span class="material-symbols-outlined fs-6">arrow_forward</span>
+        </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model.Take(4))
+            {
+                <div class="col">
+                    <div class="card product-card border-0 bg-transparent h-100">
+                        
+                        <div class="product-img-box mb-3 shadow-sm position-relative">
+                            <a asp-controller="HangHoa" asp-action="ChiTiet" asp-route-id="@item.MaHang" class="d-block w-100 h-100">
+                                <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://via.placeholder.com/300x400" : item.HinhAnh)" alt="@item.TenHang">
+                            </a>
+                            
+                            <button type="button" onclick="themVaoGioAjax(@item.MaHang, this)" class="btn-hover-cart">
+                                <span class="material-symbols-outlined">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        
+                        <div class="px-1">
+                            <h5 class="fw-bold text-truncate mb-1" style="color: var(--text-main); font-size: 1.1rem;">
+                                <a asp-controller="HangHoa" asp-action="ChiTiet" asp-route-id="@item.MaHang" class="text-decoration-none" style="color: inherit;">
+                                    @item.TenHang
+                                </a>
+                            </h5>
+                            <p class="small mb-2" style="color: var(--text-sub);">
+                                @(item.MaLoaiNavigation?.TenLoai ?? "Sản phẩm")
+                            </p>
+                            <div class="fw-bold" style="color: var(--text-main); font-size: 1.05rem;">
+                                @(item.Gia.HasValue ? item.Gia.Value.ToString("#,##0") : "Liên hệ") ₫
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center text-muted py-5">
+                <p>Chưa có sản phẩm nào.</p>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="py-5 mt-4" style="background-color: rgba(207, 232, 213, 0.3);">
+    <div class="container py-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+            <div>
+                <span class="fw-bold text-uppercase" style="color: var(--primary); font-size: 0.85rem; letter-spacing: 1px;">Phiên Bản Giới Hạn</span>
+                <h3 class="fw-bold mt-2 mb-0" style="color: var(--text-main); font-size: 2.5rem;">Bộ sưu tập 2026</h3>
+            </div>
+            <div class="d-flex gap-3">
+                <button id="btn-scroll-left" class="btn btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;"><span class="material-symbols-outlined">arrow_back</span></button>
+                <button id="btn-scroll-right" class="btn btn-dark rounded-circle shadow-sm d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: var(--text-main);"><span class="material-symbols-outlined">arrow_forward</span></button>
+            </div>
+        </div>
+
+        <div id="collection-scroll" class="d-flex gap-4 overflow-x-auto pb-4 hide-scrollbar" style="scroll-snap-type: x mandatory; scroll-behavior: smooth;">
+            <div class="collection-card flex-shrink-0 shadow-sm" style="scroll-snap-align: center;">
+                <img src="https://images.unsplash.com/photo-1590736969955-71cc94801759?q=80&w=800&auto=format&fit=crop" alt="Spring Awakening">
+                <div class="collection-overlay"></div>
+                <div class="collection-content">
+                    <h4 class="fw-bold text-white mb-2 fs-3">Spring Awakening</h4>
+                    <p class="text-white opacity-75 small mb-3">Sự pha trộn rực rỡ của hoa buổi sớm và lá xanh tươi.</p>
+                    <span class="text-white fw-bold small border-bottom pb-1">Khám phá bộ sưu tập</span>
+                </div>
+            </div>
+            <div class="collection-card flex-shrink-0 shadow-sm" style="scroll-snap-align: center;">
+                <img src="https://images.unsplash.com/photo-1595535873420-a59915cd7708?q=80&w=800&auto=format&fit=crop" alt="Summer Woods">
+                <div class="collection-overlay"></div>
+                <div class="collection-content">
+                    <h4 class="fw-bold text-white mb-2 fs-3">Summer Woods</h4>
+                    <p class="text-white opacity-75 small mb-3">Hương gỗ đàn hương trầm ấm kết hợp với cam quýt.</p>
+                    <span class="text-white fw-bold small border-bottom pb-1">Khám phá bộ sưu tập</span>
+                </div>
+            </div>
+            <div class="collection-card flex-shrink-0 shadow-sm" style="scroll-snap-align: center;">
+                <img src="https://images.unsplash.com/photo-1615397323862-220a21815e96?q=80&w=800&auto=format&fit=crop" alt="Ocean Whisper">
+                <div class="collection-overlay"></div>
+                <div class="collection-content">
+                    <h4 class="fw-bold text-white mb-2 fs-3">Ocean Whisper</h4>
+                    <p class="text-white opacity-75 small mb-3">Vị mặn của biển và làn gió đại dương êm dịu.</p>
+                    <span class="text-white fw-bold small border-bottom pb-1">Khám phá bộ sưu tập</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background-color: var(--background-light);">
+    <div class="container py-5 my-5">
+        <div class="text-center mx-auto" style="max-width: 800px;">
+            <h2 class="fw-bold mb-4" style="color: var(--text-main); font-size: 2.8rem;">Bạn đã sẵn sàng cho trải nghiệm thư giãn mỗi ngày?</h2>
+            <p class="fs-5 mb-5" style="color: var(--text-sub);">Đăng ký để nhận cập nhật mới nhất, quyền truy cập ưu đãi độc quyền và nhiều hơn nữa.</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                <a href="/TaiKhoan/DangKy" class="btn-main px-5 py-3 fs-6">Mua ngay hôm nay</a>
+                <a href="/?maLoai=1" class="btn-outline-custom px-5 py-3 fs-6" style="border-color: var(--text-main);">Xem menu sản phẩm</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const scrollContainer = document.getElementById("collection-scroll");
+            const btnLeft = document.getElementById("btn-scroll-left");
+            const btnRight = document.getElementById("btn-scroll-right");
+
+            const scrollAmount = 350; 
+
+            if (btnLeft && btnRight && scrollContainer) {
+                btnLeft.addEventListener("click", function () {
+                    scrollContainer.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+                });
+
+                btnRight.addEventListener("click", function () {
+                    scrollContainer.scrollBy({ left: scrollAmount, behavior: "smooth" });
+                });
+            }
+        });
+    </script>
+}

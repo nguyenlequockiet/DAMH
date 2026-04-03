@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Tổng quan";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><strong>Tuyệt vời!</strong> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Dashboard</h4>
+        <small class="text-muted">Tổng quan tình hình kinh doanh cửa hàng</small>
+    </div>
+    
+    <div class="d-flex align-items-center gap-4">
+        <div class="text-muted d-none d-md-block">
+            <i class="bi bi-calendar-event"></i> Hôm nay: <span class="fw-bold">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-white h-100 rounded-4" style="background: linear-gradient(45deg, #1abc9c, #16a085);">
+            <div class="d-flex justify-content-between align-items-center h-100">
+                <div>
+                    <h6 class="opacity-75 mb-2">Tổng Doanh Thu</h6>
+                    <h3 class="fw-bold m-0">
+                        @(ViewBag.DoanhThu != null ? String.Format("{0:0,0} đ", ViewBag.DoanhThu) : "0 đ")
+                    </h3>
+                </div>
+                <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-white h-100 rounded-4" style="background: linear-gradient(45deg, #3498db, #2980b9);">
+            <div class="d-flex justify-content-between align-items-center h-100">
+                <div>
+                    <h6 class="opacity-75 mb-2">Tổng Đơn Hàng</h6>
+                    <h3 class="fw-bold m-0">@ViewBag.TongDonHang</h3>
+                </div>
+                <i class="bi bi-bag-check fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-white h-100 rounded-4" style="background: linear-gradient(45deg, #e67e22, #d35400);">
+            <div class="d-flex justify-content-between align-items-center h-100">
+                <div>
+                    <h6 class="opacity-75 mb-2">Sản Phẩm Đang Bán</h6>
+                    <h3 class="fw-bold m-0">@ViewBag.TongSanPham</h3>
+                </div>
+                <i class="bi bi-box-seam fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom-0">
+        <h6 class="m-0 fw-bold text-primary"><i class="bi bi-shield-lock me-1"></i> Khu vực quản trị</h6>
+    </div>
+    <div class="card-body text-center py-5">
+        <img src="https://cdni.iconscout.com/illustration/premium/thumb/web-analytics-illustration-download-in-svg-png-gif-file-formats--data-analysis-stats-business-finance-pack-illustrations-3309941.png"
+             width="300" class="img-fluid mb-3" alt="Admin Welcome">
+
+        <h5 class="fw-bold text-secondary">Hệ thống đang hoạt động ổn định</h5>
+        <p class="text-muted">
+            Hãy bấm vào nút <strong>"Thêm Sản Phẩm"</strong> ở góc trên hoặc chọn các menu bên trái để bắt đầu quản lý kho hàng của bạn.
+        </p>
+    </div>
+</div>

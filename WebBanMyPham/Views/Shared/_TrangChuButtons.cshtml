@@ -1,0 +1,62 @@
+<style>
+    /* Unified button styles for TrangChu views - applies to legacy class names as aliases */
+    :root{ --la-primary:#a9d6bb; --la-primary-dark:#92c4a7; --la-text:#1a1a1a; }
+
+    /* Primary rounded pill button */
+    .la-btn-primary, .btn-main, .btn-add-to-cart, .btn-add-la-beauty, .add-btn {
+        background-color: var(--la-primary);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        transition: .18s ease-in-out;
+    }
+    .la-btn-primary:hover, .btn-main:hover, .btn-add-to-cart:hover, .btn-add-la-beauty:hover, .add-btn:hover{
+        background-color: var(--la-primary-dark);
+        transform: translateY(-2px);
+    }
+
+    /* Outline variant */
+    .la-btn-outline, .btn-outline-custom, .btn-outline-la-beauty, .btn-outline-la {
+        background: transparent;
+        border: 1px solid rgba(169,214,187,0.35);
+        color: var(--la-text);
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-weight: 700;
+        transition: .18s;
+    }
+    .la-btn-outline:hover, .btn-outline-custom:hover, .btn-outline-la-beauty:hover, .btn-outline-la:hover{
+        border-color: var(--la-primary);
+        color: var(--la-primary);
+        background: rgba(169,214,187,0.06);
+    }
+
+    /* Small circular buttons (wishlist, hover cart) */
+    .la-btn-circle, .btn-hover-cart, .wishlist-heart, .btn-wish, .wishlist-btn {
+        width: 38px; height: 38px; border-radius: 50%; display:flex; align-items:center; justify-content:center;
+        background: #fff; color: #ff5a5a; border: none; box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        transition: .15s;
+    }
+    .la-btn-circle:hover, .btn-hover-cart:hover, .wishlist-heart:hover, .btn-wish:hover, .wishlist-btn:hover {
+        transform: scale(1.05);
+        filter: brightness(.95);
+    }
+
+    /* Pagination tweaks */
+    .pagination .page-link { border:none; border-radius:50% !important; width:40px; height:40px; display:flex; align-items:center; justify-content:center; }
+    .pagination .page-item.active .page-link { background:var(--la-primary); color:#fff; }
+
+    /* Range inputs themed */
+    input[type=range]::-webkit-slider-thumb{ background:var(--la-primary); }
+    input[type=range]::-moz-range-thumb{ background:var(--la-primary); }
+
+    /* radio/checkbox focus/checked style
+       Provide fallback to unify different sheets that used same elements */
+    .form-check-input:checked{ background-color:var(--la-primary); border-color:var(--la-primary); }
+    .btn-check:checked + .btn-outline-la-beauty, .btn-check:checked + .btn-outline-la, .btn-check:checked + label.btn-outline-la-beauty { background-color:var(--la-primary); color:#fff; border-color:var(--la-primary); }
+</style>

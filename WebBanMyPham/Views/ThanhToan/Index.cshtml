@@ -1,0 +1,269 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Text.Json
+@using WebBanMyPham.Models
+
+@{
+    ViewData["Title"] = "Thanh Toán";
+
+    // 1. Lấy dữ liệu tiền tệ từ Controller gửi sang
+    decimal tongTienHang = ViewBag.TongTienHang != null ? (decimal)ViewBag.TongTienHang : 0;
+    decimal phiShip = ViewBag.PhiShip != null ? (decimal)ViewBag.PhiShip : 30000;
+    decimal tongThanhToan = ViewBag.TongThanhToan != null ? (decimal)ViewBag.TongThanhToan : (tongTienHang + phiShip);
+
+    // 2. Lấy thông tin khách hàng (nếu có) để điền sẵn
+    var khach = ViewBag.KhachHang as KhachHang;
+}
+
+<style>
+    /* CSS STYLE SHOPEE */
+    body {
+        background-color: #f5f5f5;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .shopee-border-top {
+        height: 3px;
+        background-image: repeating-linear-gradient(45deg, #6fa6d6, #6fa6d6 33px, transparent 0, transparent 41px, #f18d9b 0, #f18d9b 74px, transparent 0, transparent 82px);
+        background-position-x: -30px;
+        background-size: 116px 3px;
+    }
+
+    .section-payment {
+        background: #fff;
+        box-shadow: 0 1px 1px 0 rgba(0,0,0,.05);
+        border-radius: 3px;
+        margin-bottom: 20px;
+        padding: 25px 30px;
+    }
+
+    .payment-method-btn {
+        border: 1px solid #e0e0e0;
+        background: #fff;
+        color: #000;
+        padding: 10px 15px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        position: relative;
+        font-weight: 500;
+        min-width: 180px;
+        text-align: center;
+        border-radius: 2px;
+    }
+
+        .payment-method-btn:hover {
+            border-color: #ee4d2d;
+            color: #ee4d2d;
+        }
+
+        .payment-method-btn.active {
+            border-color: #ee4d2d;
+            color: #ee4d2d;
+        }
+
+            .payment-method-btn.active::before {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                right: 0;
+                border-bottom: 15px solid #ee4d2d;
+                border-left: 15px solid transparent;
+            }
+
+            .payment-method-btn.active::after {
+                content: "✓";
+                position: absolute;
+                bottom: -2px;
+                right: 0px;
+                color: #fff;
+                font-size: 10px;
+                font-weight: bold;
+            }
+
+    .btn-dat-hang {
+        background-color: #ee4d2d;
+        color: #fff;
+        border-radius: 2px;
+        width: 250px;
+        height: 45px;
+        font-size: 16px;
+        border: none;
+        box-shadow: 0 1px 1px rgba(0,0,0,.09);
+    }
+
+        .btn-dat-hang:hover {
+            background-color: #d73211;
+            color: white;
+        }
+
+    .price-text {
+        color: #ee4d2d;
+        font-weight: bold;
+        font-size: 1.5rem;
+    }
+
+    .label-header {
+        font-size: 18px;
+        color: #ee4d2d;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+    }
+</style>
+
+<form asp-action="DatHang" asp-controller="ThanhToan" method="post" id="form-thanh-toan">
+
+    <div class="container bg-white mt-4 pt-4 pb-4 position-relative shadow-sm rounded-bottom">
+        <div class="shopee-border-top position-absolute top-0 start-0 w-100"></div>
+
+        <div class="label-header mb-4">
+            <i class="bi bi-geo-alt-fill me-2"></i> Địa Chỉ Nhận Hàng
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Họ và tên</label>
+                <input type="text" name="hoTen" class="form-control" required
+                       placeholder="Nhập họ tên..." value="@(khach?.HoTen)">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small text-muted">Số điện thoại</label>
+                <input type="text" name="sdt" class="form-control" required
+                       placeholder="(+84) ..." value="@(khach?.DienThoai)">
+            </div>
+            <div class="col-md-12">
+                <label class="form-label fw-bold small text-muted">Địa chỉ chi tiết</label>
+                <input type="text" name="diaChi" class="form-control" required
+                       placeholder="Tỉnh/Thành phố, Quận/Huyện, Phường/Xã, Số nhà..." value="@(khach?.DiaChi)">
+            </div>
+            <div class="col-md-12">
+                <label class="form-label fw-bold small text-muted">Lời nhắn cho người bán</label>
+                <input type="text" name="ghiChu" class="form-control" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao...">
+            </div>
+        </div>
+    </div>
+
+    <div class="container section-payment mt-3">
+        <table class="table table-borderless align-middle mb-0">
+            <thead class="border-bottom">
+                <tr class="text-muted small">
+                    <th style="width: 50%">Sản phẩm</th>
+                    <th class="text-center">Đơn giá</th>
+                    <th class="text-center">Số lượng</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var session = Context.Session;
+                    string jsoncart = session.GetString("GioHang");
+                    var gioHang = new List<GioHangItem>();
+                    if (!string.IsNullOrEmpty(jsoncart))
+                    {
+                        gioHang = JsonSerializer.Deserialize<List<GioHangItem>>(jsoncart);
+                    }
+                }
+
+                @foreach (var item in gioHang)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="@item.HinhAnh" width="50" class="me-3 border rounded">
+                                <span class="fw-semibold">@item.TenHang</span>
+                            </div>
+                        </td>
+                        <td class="text-center text-muted">@item.DonGia.ToString("#,##0")₫</td>
+                        <td class="text-center text-muted">@item.SoLuong</td>
+                        <td class="text-end fw-bold">@item.ThanhTien.ToString("#,##0")₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="border-top border-dashed pt-3 mt-3 row align-items-center bg-light p-3 rounded">
+            <div class="col-md-6 text-success small">
+                <i class="bi bi-truck"></i> Đơn vị vận chuyển: <strong>Nhanh</strong> (Dự kiến nhận hàng: @DateTime.Now.AddDays(3).ToString("dd/MM"))
+            </div>
+            <div class="col-md-6 text-end text-muted small">
+                Được đồng kiểm.
+            </div>
+        </div>
+    </div>
+
+    <div class="container section-payment">
+        <div class="row">
+            <div class="col-md-3">
+                <h6 class="fw-bold">Phương thức thanh toán</h6>
+            </div>
+            <div class="col-md-9">
+                <div class="d-flex flex-wrap">
+                    <button type="button" class="payment-method-btn active" onclick="chonPhuongThuc(this, 'COD')">
+                        Thanh toán khi nhận hàng
+                    </button>
+                    <button type="button" class="payment-method-btn" onclick="chonPhuongThuc(this, 'VNPAY')">
+                        Ví điện tử VNPAY <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" height="15" class="ms-1">
+                    </button>
+                    <button type="button" class="payment-method-btn text-muted" style="border-style: dashed;" onclick="alert('Tính năng đang bảo trì!')">
+                        Ví MoMo (Bảo trì)
+                    </button>
+                </div>
+
+                <input type="hidden" name="loaiThanhToan" id="input-loai-thanh-toan" value="COD">
+
+                <div id="payment-desc" class="mt-3 bg-light p-3 rounded text-muted small border">
+                    Thanh toán bằng tiền mặt khi nhận hàng. Phí thu hộ: 0₫.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container section-payment bg-light border-top sticky-bottom">
+        <div class="row justify-content-end text-end align-items-center">
+            <div class="col-md-5">
+                <div class="d-flex justify-content-between mb-2 text-muted">
+                    <span>Tổng tiền hàng:</span>
+                    <span>@tongTienHang.ToString("#,##0")₫</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-muted">
+                    <span>Phí vận chuyển:</span>
+                    <span>@phiShip.ToString("#,##0")₫</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                    <span class="text-muted">Tổng thanh toán:</span>
+                    <span class="price-text">@tongThanhToan.ToString("#,##0")₫</span>
+                </div>
+
+                <div class="mt-4">
+                    <p class="small text-muted mb-3 fst-italic">Nhấn "Đặt hàng" đồng nghĩa với việc bạn đồng ý tuân theo điều khoản của Lá Beauty.</p>
+                    <button type="submit" class="btn btn-dat-hang">ĐẶT HÀNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<script>
+    // Hàm xử lý chọn phương thức thanh toán
+    function chonPhuongThuc(element, maPhuongThuc) {
+        // 1. Xóa class active ở tất cả các nút
+        document.querySelectorAll('.payment-method-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // 2. Thêm class active cho nút vừa bấm
+        element.classList.add('active');
+
+        // 3. Cập nhật giá trị vào input ẩn (Quan trọng để Controller nhận được)
+        document.getElementById('input-loai-thanh-toan').value = maPhuongThuc;
+
+        // 4. Thay đổi lời nhắc bên dưới
+        const descDiv = document.getElementById('payment-desc');
+        if (maPhuongThuc === 'COD') {
+            descDiv.innerHTML = "Thanh toán bằng tiền mặt khi nhận hàng. Phí thu hộ: 0₫.";
+        } else if (maPhuongThuc === 'VNPAY') {
+            descDiv.innerHTML = "<span class='text-danger fw-bold'>Lưu ý:</span> Sau khi bấm Đặt Hàng, hệ thống sẽ chuyển bạn sang cổng thanh toán VNPAY để quét mã QR.";
+        }
+    }
+</script>

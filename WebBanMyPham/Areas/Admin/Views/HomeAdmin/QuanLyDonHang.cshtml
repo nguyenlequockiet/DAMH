@@ -1,0 +1,107 @@
+@model IEnumerable<WebBanMyPham.Models.DonHang>
+@{
+    ViewData["Title"] = "Quản lý Đơn Hàng - Lá Beauty";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><strong>Thành công!</strong> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-receipt me-2 text-primary"></i>Quản lý Đơn Hàng
+        </h4>
+        <small class="text-muted">Danh sách đơn hàng khách đặt</small>
+    </div>
+    <div></div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-dark">Tất cả đơn hàng (@(Model?.Count() ?? 0))</h6>
+        <div class="input-group" style="width: 250px;">
+            <input type="text" id="txtSearchOrders" class="form-control form-control-sm rounded-start-pill border-end-0" placeholder="Tìm theo tên/địa chỉ...">
+            <button class="btn btn-sm btn-outline-secondary rounded-end-pill border-start-0" type="button"><i class="bi bi-search"></i></button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="ordersTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 text-center" style="width: 6%;">#ID</th>
+                        <th style="width: 14%;">Ngày đặt</th>
+                        <th style="width: 18%;">Người nhận</th>
+                        <th style="width: 12%;">SĐT</th>
+                        <th style="width: 20%;">Địa chỉ</th>
+                        <th style="width: 10%;">Tổng tiền</th>
+                        <th class="text-center pe-4" style="width: 10%;">Trạng thái</th>
+                        <th class="text-center pe-4" style="width: 10%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 text-center text-muted fw-bold">@item.MaDon</td>
+                                <td>@(item.NgayDat.HasValue ? item.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td>
+                                <td>@item.NguoiNhan</td>
+                                <td>@item.Sdt</td>
+                                <td><div class="text-truncate" style="max-width:260px;">@item.DiaChi</div></td>
+                                <td class="text-success fw-bold">@(item.TongTien.HasValue ? item.TongTien.Value.ToString("#,##0") : "0") đ</td>
+                                <td class="text-center">@item.TrangThai</td>
+                                <td class="text-center pe-4">
+                                    <form asp-area="Admin" asp-controller="HomeAdmin" asp-action="XoaDonHang" asp-route-id="@item.MaDon" method="post" class="d-inline" onsubmit="return confirmDeleteOrder('@item.MaDon')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle ms-1" data-bs-toggle="tooltip" title="Xóa đơn">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inboxes fs-1 d-block mb-3 opacity-50"></i>
+                                Chưa có đơn hàng nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl) })
+
+            document.getElementById("txtSearchOrders").addEventListener("keyup", function() {
+                var value = this.value.toLowerCase();
+                var rows = document.querySelectorAll("#ordersTable tbody tr");
+                rows.forEach(function(row) {
+                    var text = row.innerText.toLowerCase();
+                    row.style.display = text.indexOf(value) > -1 ? "" : "none";
+                });
+            });
+        });
+
+        function confirmDeleteOrder(id) {
+            return confirm("Bạn có chắc chắn muốn xóa đơn hàng #" + id + " không? Hành động này không thể hoàn tác.");
+        }
+    </script>
+}

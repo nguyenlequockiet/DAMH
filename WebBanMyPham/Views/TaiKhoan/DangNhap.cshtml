@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Đăng Nhập";
+}
+
+<style>
+    .login-wrapper {
+        background-color: #FAFAF9;
+        position: relative;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        overflow: hidden;
+    }
+    .blob-3 {
+        position: absolute; top: -6rem; right: -6rem; width: 24rem; height: 24rem;
+        background-color: rgba(168, 213, 186, 0.3); border-radius: 50%; filter: blur(60px); z-index: 0;
+    }
+    .blob-4 {
+        position: absolute; top: 50%; left: -6rem; width: 16rem; height: 16rem;
+        background-color: rgba(168, 213, 186, 0.2); border-radius: 50%; filter: blur(60px); z-index: 0;
+    }
+    .login-card {
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 40px rgba(168, 213, 186, 0.2);
+        width: 100%;
+        max-width: 28rem;
+        position: relative;
+        z-index: 10;
+        overflow: hidden;
+        border: 1px solid #f9f9f9;
+        transition: transform 0.5s ease;
+    }
+    .login-card:hover {
+        transform: scale(1.005);
+    }
+    .login-header {
+        background-color: var(--primary, #A8D5BA);
+        padding: 2rem;
+        text-align: center;
+    }
+    .login-header h2 {
+        color: #2C5F42;
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin: 0;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .login-body {
+        padding: 2.5rem 2rem;
+    }
+    .login-label {
+        display: block; font-size: 0.875rem; font-weight: 600; color: #4b5563; margin-bottom: 0.5rem; padding-left: 0.75rem;
+    }
+    .login-input {
+        width: 100%; padding: 0.875rem 1.25rem; border-radius: 1rem;
+        border: 1px solid #e5e7eb; background-color: white; color: #111827;
+        outline: none; transition: all 0.2s;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    .login-input:focus {
+        border-color: var(--primary, #A8D5BA);
+        box-shadow: 0 0 0 2px rgba(168, 213, 186, 0.3);
+    }
+    .btn-login-submit {
+        width: 100%; background-color: var(--primary, #A8D5BA); color: white;
+        font-weight: 700; padding: 1rem; border-radius: 1rem; border: none;
+        margin-top: 1rem; transition: all 0.2s; letter-spacing: 0.5px;
+    }
+    .btn-login-submit:hover {
+        background-color: #8FC1A3; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .btn-login-submit:active {
+        transform: scale(0.95);
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="blob-3"></div>
+    <div class="blob-4"></div>
+
+    <div class="login-card">
+        <div class="login-header">
+            <h2>
+                <span class="material-symbols-outlined text-white">spa</span>
+                Đăng Nhập
+            </h2>
+        </div>
+        
+        <div class="login-body">
+            <form asp-controller="TaiKhoan" asp-action="DangNhap" method="POST">
+                @Html.AntiForgeryToken()
+               
+                
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-danger rounded-3 small text-center mb-4 border-0" style="background-color: #fde8e8; color: #9b1c1c;">
+                        @TempData["Message"]
+                    </div>
+                }
+
+                <div class="mb-4">
+                    <label class="login-label" for="TenDangNhap">Tên đăng nhập</label>
+                    <input type="text" id="TenDangNhap" name="TenDangNhap" class="login-input" placeholder="Nhập username..." required />
+                </div>
+                
+                <div class="mb-4">
+                    <label class="login-label" for="MatKhau">Mật khẩu</label>
+                    <input type="password" id="MatKhau" name="MatKhau" class="login-input" placeholder="Nhập mật khẩu..." required />
+                </div>
+                
+                <button type="submit" class="btn-login-submit">ĐĂNG NHẬP NGAY</button>
+            </form>
+
+            <div class="text-center mt-4 pt-2">
+                <p class="small text-muted mb-0">
+                    Chưa có tài khoản? 
+                    <a asp-controller="TaiKhoan" asp-action="DangKy" class="fw-bold text-decoration-none" style="color: #2C5F42;">Đăng ký ngay</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

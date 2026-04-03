@@ -1,0 +1,283 @@
+@model IEnumerable<WebBanMyPham.Models.Hang>
+@{
+    ViewData["Title"] = "Son môi - Lá Beauty";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<style>
+    /* 1. ĐỊNH NGHĨA BIẾN MÀU SẮC */
+    :root {
+        --primary-green: #a9d6bb;
+        --primary-hover: #92c4a7;
+        --text-dark: #121714;
+        --text-muted: #6c757d;
+    }
+
+    /* 2. BANNER GIỚI THIỆU */
+    .lipstick-banner {
+        background: linear-gradient(135deg, rgba(169, 214, 187, 0.35) 0%, rgba(245, 240, 232, 0.5) 100%);
+        border-radius: 2rem;
+        padding: 70px 20px;
+        margin-bottom: 50px;
+        border: 1px solid rgba(169, 214, 187, 0.2);
+    }
+
+    /* 3. BỘ LỌC (SIDEBAR) */
+    .filter-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--text-muted);
+        margin-bottom: 18px;
+        display: block;
+    }
+
+    /* Custom Checkbox & Radio */
+    .form-check-input:checked {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+    .form-check-input:focus {
+        box-shadow: 0 0 0 0.25rem rgba(169, 214, 187, 0.25);
+        border-color: var(--primary-green);
+    }
+
+    .btn-check:checked + .btn-outline-la {
+        background-color: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+    }
+    .btn-outline-la {
+        color: var(--text-dark);
+        border: 1px solid #dee2e6;
+        border-radius: 50px;
+        padding: 6px 18px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+    .btn-outline-la:hover {
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+
+    /* Thanh trượt giá */
+    .form-range::-webkit-slider-thumb { background: var(--primary-green); }
+    .form-range::-moz-range-thumb { background: var(--primary-green); }
+
+    /* 4. THẺ SẢN PHẨM (PRODUCT CARD) */
+    .product-card {
+        border: 1px solid rgba(169, 214, 187, 0.15);
+        border-radius: 1.5rem;
+        transition: all 0.4s ease;
+        background: #fff;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(169, 214, 187, 0.25);
+        border-color: var(--primary-green);
+    }
+
+    .image-box {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1/1; /* Son môi thường dùng ảnh vuông nhìn sẽ cân đối hơn */
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .product-card:hover .product-img {
+        transform: scale(1.1);
+    }
+
+    .wishlist-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.85);
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff4d4f;
+        backdrop-filter: blur(4px);
+        transition: 0.3s;
+    }
+    .wishlist-btn:hover {
+        background: #ff4d4f;
+        color: white;
+    }
+
+    .card-info {
+        padding: 20px;
+    }
+
+    .brand-tag {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--primary-green);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .item-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        text-decoration: none;
+        margin: 5px 0 10px;
+        display: block;
+        line-height: 1.4;
+        min-height: 2.8em;
+    }
+
+    .price-tag {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+
+    .add-btn {
+        background-color: var(--primary-green);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+
+    .add-btn:hover {
+        background-color: var(--primary-hover);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <header class="lipstick-banner text-center">
+        <h1 class="fw-800 display-5 mb-3">Bộ sưu tập Son môi</h1>
+        <p class="text-muted fs-5 mx-auto" style="max-width: 700px;">
+            Sắc môi rạng rỡ, tự tin mỗi ngày. Khám phá những dòng son thuần chay 
+            với bảng màu đa dạng từ cổ điển đến hiện đại.
+        </p>
+    </header>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="sticky-top" style="top: 100px;">
+                <h4 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">filter_alt</span> Bộ lọc
+                </h4>
+
+                <div class="mb-5">
+                    <span class="filter-label">Chất son</span>
+                    <div class="space-y-2">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="c1" checked>
+                            <label class="form-check-label small" for="c1">Son kem (Liquid)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="c2">
+                            <label class="form-check-label small" for="c2">Son thỏi (Matte)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="c3">
+                            <label class="form-check-label small" for="c3">Son dưỡng (Lip Balm)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <span class="filter-label">Nhóm màu</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input type="radio" class="btn-check" name="color" id="red" checked>
+                        <label class="btn btn-outline-la" for="red">Tone Đỏ</label>
+
+                        <input type="radio" class="btn-check" name="color" id="orange">
+                        <label class="btn btn-outline-la" for="orange">Tone Cam</label>
+
+                        <input type="radio" class="btn-check" name="color" id="pink">
+                        <label class="btn btn-outline-la" for="pink">Tone Hồng</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="filter-label">Khoảng giá</span>
+                    <input type="range" class="form-range" min="100000" max="2000000" id="priceRange">
+                    <div class="d-flex justify-content-between small fw-bold text-muted mt-2">
+                        <span>100k</span>
+                        <span>2.000k+</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p class="text-muted mb-0">Tìm thấy <strong>@(Model?.Count() ?? 0)</strong> màu son</p>
+                <select class="form-select border-0 bg-light fw-bold" style="width: 160px; border-radius: 10px;">
+                    <option>Mới nhất</option>
+                    <option>Giá tăng dần</option>
+                    <option>Giá giảm dần</option>
+                </select>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="product-card">
+                                <div class="image-box">
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang">
+                                        <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://via.placeholder.com/400" : item.HinhAnh)" 
+                                             class="product-img" alt="@item.TenHang">
+                                    </a>
+                                    <button class="wishlist-btn">
+                                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">favorite</span>
+                                    </button>
+                                </div>
+                                <div class="card-info d-flex flex-column h-100">
+                                    <span class="brand-tag">@item.MaLoaiNavigation?.TenLoai</span>
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang" class="item-title">
+                                        @item.TenHang
+                                    </a>
+                                    
+                                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                                        <span class="price-tag">@(item.Gia.HasValue ? item.Gia.Value.ToString("#,##0") : "Liên hệ") ₫</span>
+                                        <button onclick="themVaoGioAjax('@item.MaHang', this)" class="add-btn d-flex align-items-center gap-2">
+                                            <span class="material-symbols-outlined" style="font-size: 18px;">shopping_cart</span>
+                                            Thêm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <span class="material-symbols-outlined display-1 text-muted opacity-25">colors</span>
+                        <p class="mt-3 fs-5 text-muted">Danh mục son môi đang được cập nhật.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

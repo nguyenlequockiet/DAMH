@@ -1,0 +1,225 @@
+﻿@model WebBanMyPham.Models.Hang
+
+@{
+    ViewData["Title"] = Model.TenHang + " - Lá Beauty";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+<style>
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .primary-color { color: #a9d6bb; }
+    .bg-primary-light { background-color: #a9d6bb; }
+    .bg-accent-beige { background-color: #F5F0E8; }
+    
+    /* Ghi đè CSS để không bị xung đột với CSS chung của Web */
+    #product-detail-page {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #ffffff;
+    }
+    .material-symbols-outlined { font-size: 22px; }
+</style>
+
+<div id="product-detail-page" class="pb-20">
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <nav class="flex items-center gap-2 text-sm text-slate-500 mb-8">
+            <a class="hover:text-[#a9d6bb] transition-colors" href="/">Trang chủ</a>
+            <span class="material-symbols-outlined text-xs">chevron_right</span>
+            <a class="hover:text-[#a9d6bb] transition-colors" href="#">@(Model.MaLoaiNavigation?.TenLoai ?? "Sản phẩm")</a>
+            <span class="material-symbols-outlined text-xs">chevron_right</span>
+            <span class="text-slate-900 font-semibold">@Model.TenHang</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 mb-20">
+            <div class="space-y-6">
+                <div class="aspect-[4/5] w-full bg-slate-50 rounded-2xl overflow-hidden relative group shadow-sm">
+                    <img alt="@Model.TenHang" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" 
+                         src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "https://via.placeholder.com/600x800" : Model.HinhAnh)" />
+                    <div class="absolute top-4 right-4 z-10">
+                        <button class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors shadow-sm">
+                            <span class="material-symbols-outlined">favorite</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-4 gap-4">
+                    <button class="aspect-square rounded-xl overflow-hidden border-2 border-[#a9d6bb] cursor-pointer">
+                        <img src="@Model.HinhAnh" class="w-full h-full object-cover" />
+                    </button>
+                    <button class="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-[#a9d6bb]/50 cursor-pointer bg-slate-50 opacity-60 hover:opacity-100">
+                        <img src="@Model.HinhAnh" class="w-full h-full object-cover grayscale" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col justify-center">
+                <span class="text-[#a9d6bb] font-bold tracking-widest uppercase text-xs mb-2">
+                    @(Model.MaLoaiNavigation?.TenLoai ?? "SẢN PHẨM CAO CẤP")
+                </span>
+                <h1 class="text-4xl lg:text-5xl font-serif font-bold text-slate-900 mb-4">@Model.TenHang</h1>
+                
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="flex text-yellow-400 text-sm">
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">star</span>
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">star</span>
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">star</span>
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">star</span>
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">star_half</span>
+                    </div>
+                    <span class="text-sm text-slate-500">(128 đánh giá)</span>
+                </div>
+
+                <div class="text-3xl font-bold text-slate-900 mb-6">
+                    @(Model.Gia.HasValue ? Model.Gia.Value.ToString("#,##0") : "Liên hệ") VNĐ
+                </div>
+
+                <p class="text-slate-600 leading-relaxed mb-8 text-lg">
+                    @(Model.MoTa ?? "Dòng sản phẩm mang tính biểu tượng của Lá Beauty, được chiết xuất từ những nguyên liệu quý giá nhất từ thiên nhiên, mang lại sự tự tin rạng ngời.")
+                </p>
+
+                <div class="space-y-6 mb-8">
+                    <div>
+                        <span class="block text-sm font-bold text-slate-900 mb-3">Dung tích:</span>
+                        <div class="flex gap-3">
+                            <button class="px-6 py-2 rounded-lg border-2 border-[#a9d6bb] bg-[#a9d6bb]/10 text-[#a9d6bb] font-bold">50ml</button>
+                            <button class="px-6 py-2 rounded-lg border border-slate-200 text-slate-600 hover:border-[#a9d6bb] hover:text-[#a9d6bb]">30ml</button>
+                            <button class="px-6 py-2 rounded-lg border border-slate-200 text-slate-600 hover:border-[#a9d6bb] hover:text-[#a9d6bb]">100ml</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-sm font-bold text-slate-900 mb-3">Số lượng:</span>
+                        <div class="flex items-center border border-slate-200 rounded-lg w-fit">
+                            <button class="w-10 h-10 flex items-center justify-center hover:text-[#a9d6bb] transition-colors"><span class="material-symbols-outlined text-sm">remove</span></button>
+                            <input class="w-12 h-10 text-center border-none bg-transparent focus:ring-0 font-bold text-slate-900 p-0" type="text" value="1" readonly />
+                            <button class="w-10 h-10 flex items-center justify-center hover:text-[#a9d6bb] transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="themVaoGioAjax(@Model.MaHang, this)" class="flex-1 bg-[#a9d6bb] hover:bg-[#8ec3a4] text-white font-bold py-4 rounded-xl shadow-lg shadow-[#a9d6bb]/30 transition-all flex items-center justify-center gap-2 group">
+                        <span class="material-symbols-outlined group-hover:scale-110 transition-transform">shopping_bag</span>
+                        Thêm vào giỏ
+                    </button>
+                    <button class="flex-1 bg-white border-2 border-[#a9d6bb] text-[#a9d6bb] hover:bg-[#a9d6bb]/5 font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                        Mua ngay
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-8 pt-8 border-t border-dashed border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#CFE8D5]/40 flex items-center justify-center text-[#8ec3a4]">
+                            <span class="material-symbols-outlined">verified</span>
+                        </div>
+                        <span class="text-sm font-medium">Chính hãng 100%</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#CFE8D5]/40 flex items-center justify-center text-[#8ec3a4]">
+                            <span class="material-symbols-outlined">local_shipping</span>
+                        </div>
+                        <span class="text-sm font-medium">Miễn phí vận chuyển</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       <div class="mb-20">
+            <div class="border-b border-slate-200 mb-8 flex gap-8">
+                <button onclick="switchTab('tab-mota', this)" class="tab-btn text-[#a9d6bb] border-b-2 border-[#a9d6bb] font-bold pb-4 px-2 transition-all">Mô tả sản phẩm</button>
+                <button onclick="switchTab('tab-tanghuong', this)" class="tab-btn text-slate-400 hover:text-[#a9d6bb] border-b-2 border-transparent font-medium pb-4 px-2 transition-all">Tầng hương</button>
+                <button onclick="switchTab('tab-danhgia', this)" class="tab-btn text-slate-400 hover:text-[#a9d6bb] border-b-2 border-transparent font-medium pb-4 px-2 transition-all">Đánh giá</button>
+            </div>
+
+            <div id="tab-mota" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div class="lg:col-span-2 space-y-6 text-slate-600 text-lg">
+                    <p>@(Model.MoTa ?? "Nội dung đang được cập nhật...")</p>
+                    <h3 class="text-xl font-bold text-slate-900 mt-8 mb-4">Điểm nổi bật</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[#a9d6bb]">check_circle</span>
+                            <span>Thiết kế sang trọng, tinh tế đến từng chi tiết.</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[#a9d6bb]">check_circle</span>
+                            <span>Thành phần an toàn, không gây kích ứng da.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tab-tanghuong" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto bg-accent-beige/30 rounded-3xl p-10 border border-[#a9d6bb]/20">
+                    <h3 class="text-2xl font-serif font-bold text-center mb-10 text-slate-800">Cấu trúc mùi hương</h3>
+                    <div class="space-y-12 relative">
+                        <div class="absolute left-[31px] top-6 bottom-6 w-0.5 bg-gradient-to-b from-[#a9d6bb] via-[#CFE8D5] to-transparent"></div>
+                        
+                        <div class="flex gap-8 relative z-10">
+                            <div class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center border-2 border-[#a9d6bb]">
+                                <span class="material-symbols-outlined text-[#a9d6bb]">eco</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black text-[#a9d6bb] uppercase tracking-widest">Hương đầu (Top Notes)</span>
+                                <h4 class="text-xl font-bold text-slate-900 mb-2">Sảng khoái & Tươi mát</h4>
+                                <p class="text-slate-600">Cam Bergamot, Quýt Ý, Hương xanh từ lá cây.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-8 relative z-10">
+                            <div class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center border-2 border-[#a9d6bb]">
+                                <span class="material-symbols-outlined text-[#a9d6bb]">local_florist</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black text-[#a9d6bb] uppercase tracking-widest">Hương giữa (Heart Notes)</span>
+                                <h4 class="text-xl font-bold text-slate-900 mb-2">Quyến rũ & Nồng nàn</h4>
+                                <p class="text-slate-600">Hoa nhài Grasse, Hoa hồng Thổ Nhĩ Kỳ, Mẫu đơn.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-8 relative z-10">
+                            <div class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center border-2 border-[#a9d6bb]">
+                                <span class="material-symbols-outlined text-[#a9d6bb]">forest</span>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black text-[#a9d6bb] uppercase tracking-widest">Hương cuối (Base Notes)</span>
+                                <h4 class="text-xl font-bold text-slate-900 mb-2">Ấm áp & Sang trọng</h4>
+                                <p class="text-slate-600">Xạ hương trắng, Gỗ đàn hương, Vanila.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-danhgia" class="tab-content hidden">
+                 @await Html.PartialAsync("_DanhGiaPartial")
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function switchTab(tabId, btn) {
+        // Ẩn tất cả nội dung tab
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.add('hidden');
+        });
+        
+        // Hiện tab được chọn
+        document.getElementById(tabId).classList.remove('hidden');
+
+        // Reset style các nút
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('text-[#a9d6bb]', 'border-[#a9d6bb]', 'font-bold');
+            b.classList.add('text-slate-400', 'border-transparent', 'font-medium');
+        });
+
+        // Highlight nút đang chọn
+        btn.classList.remove('text-slate-400', 'border-transparent', 'font-medium');
+        btn.classList.add('text-[#a9d6bb]', 'border-[#a9d6bb]', 'font-bold');
+    }
+</script>

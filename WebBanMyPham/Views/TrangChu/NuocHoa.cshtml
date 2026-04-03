@@ -1,0 +1,334 @@
+﻿@model IEnumerable<WebBanMyPham.Models.Hang>
+@{
+    ViewData["Title"] = "Nước hoa - Lá Beauty";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<style>
+    /* 1. ĐỊNH NGHĨA MÀU SẮC CHỦ ĐẠO */
+    :root {
+        --primary-green: #a9d6bb;
+        --primary-hover: #92c4a7;
+        --bg-light: #f8faf9;
+        --text-main: #1a1a1a;
+    }
+
+    /* 2. BANNER GIỚI THIỆU */
+    .perfume-banner {
+        background: linear-gradient(135deg, rgba(169, 214, 187, 0.4) 0%, rgba(207, 232, 213, 0.2) 100%);
+        border-radius: 2rem;
+        padding: 80px 20px;
+        margin-bottom: 50px;
+        border: 1px solid rgba(169, 214, 187, 0.3);
+    }
+
+    /* 3. BỘ LỌC (SIDEBAR) */
+    .filter-section-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #888;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    /* Custom Checkbox */
+    .form-check-input:checked {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+    .form-check-input:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 0.25rem rgba(169, 214, 187, 0.25);
+    }
+
+    /* Custom Range Slider */
+    .form-range::-webkit-slider-thumb { background: var(--primary-green); }
+    .form-range::-moz-range-thumb { background: var(--primary-green); }
+    .form-range:focus::-webkit-slider-thumb { box-shadow: 0 0 0 1px #fff, 0 0 0 0.25rem rgba(169, 214, 187, 0.25); }
+
+    /* Nút dung tích */
+    .btn-check:checked + .btn-outline-la-beauty {
+        background-color: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+    }
+    .btn-outline-la-beauty {
+        color: #555;
+        border: 1px solid #ddd;
+        border-radius: 50px;
+        padding: 5px 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+    .btn-outline-la-beauty:hover {
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+
+    /* 4. THẺ SẢN PHẨM (PRODUCT CARD) */
+    .product-item {
+        border: 1px solid rgba(169, 214, 187, 0.15);
+        border-radius: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        background: #fff;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-item:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 40px rgba(169, 214, 187, 0.2);
+        border-color: var(--primary-green);
+    }
+
+    .img-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.5rem 1.5rem 0 0;
+        aspect-ratio: 4/5;
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .product-item:hover .product-img {
+        transform: scale(1.1);
+    }
+
+    .wishlist-heart {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff5a5a;
+        transition: 0.3s;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .wishlist-heart:hover {
+        background: #ff5a5a;
+        color: white;
+    }
+
+    .card-content {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .category-tag {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--primary-green);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .product-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-main);
+        text-decoration: none;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    /* Nút thêm vào giỏ */
+    .btn-add-to-cart {
+        background-color: var(--primary-green);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-add-to-cart:hover {
+        background-color: var(--primary-hover);
+        box-shadow: 0 5px 15px rgba(169, 214, 187, 0.4);
+        color: white;
+    }
+
+    /* Pagination */
+    .page-link {
+        color: var(--text-main);
+        border: none;
+        margin: 0 5px;
+        border-radius: 50% !important;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .page-item.active .page-link {
+        background-color: var(--primary-green);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <header class="perfume-banner text-center">
+        <h1 class="display-5 fw-bold mb-3">Bộ Sưu Tập Nước Hoa</h1>
+        <p class="text-muted fs-5 mx-auto" style="max-width: 800px;">
+            Trải nghiệm những nốt hương tinh khôi từ thảo mộc thiên nhiên, 
+            giúp bạn tỏa sáng với cá tính riêng biệt mỗi ngày.
+        </p>
+    </header>
+
+    <div class="row g-5">
+        <aside class="col-lg-3">
+            <div class="sticky-top" style="top: 100px; z-index: 10;">
+                <h4 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-success">tune</span> Bộ lọc
+                </h4>
+
+                <div class="mb-5">
+                    <span class="filter-section-title">Nhóm hương</span>
+                    <div class="space-y-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="floral">
+                            <label class="form-check-label" for="floral">Hoa cỏ (Floral)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="woody" checked>
+                            <label class="form-check-label" for="woody">Gỗ (Woody)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="fruity">
+                            <label class="form-check-label" for="fruity">Trái cây (Fruity)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="aquatic">
+                            <label class="form-check-label" for="aquatic">Biển (Aquatic)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <span class="filter-section-title">Dung tích</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input type="radio" class="btn-check" name="size" id="s30" checked>
+                        <label class="btn btn-outline-la-beauty" for="s30">30ml</label>
+
+                        <input type="radio" class="btn-check" name="size" id="s50">
+                        <label class="btn btn-outline-la-beauty" for="s50">50ml</label>
+
+                        <input type="radio" class="btn-check" name="size" id="s100">
+                        <label class="btn btn-outline-la-beauty" for="s100">100ml</label>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <span class="filter-section-title">Khoảng giá</span>
+                    <input type="range" class="form-range" min="500000" max="5000000" id="priceRange">
+                    <div class="d-flex justify-content-between mt-2 fw-bold small text-muted">
+                        <span>500k</span>
+                        <span>5.000k+</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <p class="mb-0 text-muted">Đang hiển thị <strong>@(Model?.Count() ?? 0)</strong> sản phẩm</p>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="small fw-bold text-muted">Sắp xếp:</span>
+                    <select class="form-select border-0 bg-light fw-bold" style="width: 180px; border-radius: 10px;">
+                        <option selected>Mới nhất</option>
+                        <option>Giá tăng dần</option>
+                        <option>Giá giảm dần</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="product-item">
+                                <div class="img-container">
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang">
+                                        <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "/images/no-image.png" : item.HinhAnh)" 
+                                             class="product-img" alt="@item.TenHang">
+                                    </a>
+                                    <button class="wishlist-heart">
+                                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">favorite</span>
+                                    </button>
+                                </div>
+                                <div class="card-content">
+                                    <span class="category-tag">@item.MaLoaiNavigation?.TenLoai</span>
+                                    <a asp-controller="TrangChu" asp-action="ChiTiet" asp-route-id="@item.MaHang" class="product-name">
+                                        @item.TenHang
+                                    </a>
+                                    <p class="text-muted small">Hương thơm tinh tế, lưu hương 8-12h.</p>
+                                    
+                                    <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+                                        <span class="product-price">@(item.Gia.HasValue ? item.Gia.Value.ToString("#,##0") : "Liên hệ") ₫</span>
+                                        <button onclick="themVaoGioAjax('@item.MaHang', this)" class="btn-add-to-cart">
+                                            <span class="material-symbols-outlined">shopping_basket</span>
+                                            Thêm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <img src="/images/empty-box.png" alt="Trống" style="width: 150px; opacity: 0.5;">
+                        <p class="mt-4 fs-5 text-muted">Chưa có sản phẩm nào trong danh mục này.</p>
+                        <a href="/" class="btn btn-success rounded-pill px-4">Quay lại trang chủ</a>
+                    </div>
+                }
+            </div>
+
+            <nav class="mt-5 pt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link" href="#"><span class="material-symbols-outlined">chevron_left</span></a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#"><span class="material-symbols-outlined">chevron_right</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

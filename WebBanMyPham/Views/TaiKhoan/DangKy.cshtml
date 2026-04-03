@@ -1,0 +1,100 @@
+﻿@{
+    ViewData["Title"] = "Đăng Ký";
+}
+
+<style>
+    /* --- GIỮ NGUYÊN CSS ĐẸP CỦA KIET --- */
+    .register-wrapper { background-color: #f9fbfa; min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 3rem 1rem; }
+    .register-card { background: white; border-radius: 1.5rem; box-shadow: 0 4px 20px -2px rgba(169, 214, 187, 0.15); width: 100%; max-width: 520px; overflow: hidden; border: 1px solid #d6e0da; }
+    .register-header { background-color: #a9d6bb; padding: 1.5rem 2rem; text-align: center; }
+    .register-header h1 { color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; letter-spacing: -0.5px; }
+    .register-header p { color: rgba(255, 255, 255, 0.9); font-size: 0.875rem; margin: 0; }
+    .register-body { padding: 2rem 2.5rem; }
+    .register-group { margin-bottom: 1.25rem; }
+    .register-label { display: block; color: #121714; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .register-input { width: 100%; height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid #d6e0da; background-color: white; color: #121714; outline: none; transition: all 0.3s; }
+    .register-input:focus { border-color: #a9d6bb; box-shadow: 0 0 0 3px rgba(169, 214, 187, 0.3); }
+    .btn-register-submit { width: 100%; height: 3rem; background-color: #a9d6bb; color: white; font-size: 1rem; font-weight: 700; border: none; border-radius: 0.75rem; margin-top: 1rem; transition: all 0.2s; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); cursor: pointer; }
+    .btn-register-submit:hover { background-color: #91c4a6; transform: scale(0.98); }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-card">
+        <div class="register-header">
+            <h1>🌿 Đăng Ký Tài Khoản</h1>
+            <p>Tham gia cùng Lá Beauty để nhận ưu đãi đặc biệt</p>
+        </div>
+        
+        <div class="register-body">
+            <form asp-controller="TaiKhoan" asp-action="DangKy" method="POST">
+                @Html.AntiForgeryToken()
+
+                @* Hiển thị lỗi nếu có *@
+                @if (ViewBag.Loi != null)
+                {
+                    <div class="alert alert-danger p-2 mb-3 small text-center rounded-3" style="background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;">
+                        @ViewBag.Loi
+                    </div>
+                }
+
+                @if (TempData["Message"] != null)   
+                {
+                    <div class="alert alert-success p-2 mb-3 small text-center rounded-3" style="background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
+                        @TempData["Message"]
+                    </div>
+                }
+
+                <div class="register-group">
+                    <label class="register-label" for="HoTen">Họ và tên</label>
+                    <input type="text" id="HoTen" name="HoTen" class="register-input" placeholder="Nhập họ và tên của bạn..." required 
+                           value="@(Context.Request.HasFormContentType ? Context.Request.Form["HoTen"] : "")" />
+                </div>
+
+                <div class="register-group">
+                    <label class="register-label" for="TenDangNhap">Tên đăng nhập</label>
+                    <input type="text" id="TenDangNhap" name="TenDangNhap" class="register-input" placeholder="Tạo tên đăng nhập..." required 
+                           value="@(Context.Request.HasFormContentType ? Context.Request.Form["TenDangNhap"] : "")" />
+                </div>
+
+                <div class="register-group">
+                    <label class="register-label" for="Email">Email</label>
+                    <input type="email" id="Email" name="Email" class="register-input" placeholder="Nhập địa chỉ email..." required 
+                           value="@(Context.Request.HasFormContentType ? Context.Request.Form["Email"] : "")" />
+                </div>
+
+                <div class="register-group">
+                    <label class="register-label" for="DienThoai">Số điện thoại</label>
+                    <input type="tel" id="DienThoai" name="DienThoai" class="register-input" placeholder="Nhập số điện thoại..." required 
+                           value="@(Context.Request.HasFormContentType ? Context.Request.Form["DienThoai"] : "")" />
+                </div>
+
+                <div class="row" style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label class="register-label" for="MatKhau">Mật khẩu</label>
+                        <input type="password" id="MatKhau" name="MatKhau" class="register-input" placeholder="Tạo mật khẩu..." required />
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="register-label" for="XacNhanMatKhau">Xác nhận</label>
+                        <input type="password" id="XacNhanMatKhau" name="XacNhanMatKhau" class="register-input" placeholder="Nhập lại..." required />
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 pt-2" style="display: flex; align-items: flex-start; gap: 8px; margin-top: 10px;">
+                    <input type="checkbox" id="terms" class="terms-checkbox mt-1" required />
+                    <label for="terms" class="small" style="color: #638370; cursor: pointer; font-size: 0.85rem;">
+                        Tôi đồng ý với các <a href="#" style="color: #a9d6bb; font-weight: bold; text-decoration: none;">Điều khoản</a> &amp; <a href="#" style="color: #a9d6bb; font-weight: bold; text-decoration: none;">Chính sách</a> của Lá Beauty.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-register-submit">ĐĂNG KÝ NGAY</button>
+            </form>
+
+            <div class="text-center pt-4" style="text-align: center; margin-top: 20px;">
+                <p class="small mb-0" style="color: #638370; font-size: 0.9rem;">
+                    Đã có tài khoản? 
+                    <a asp-controller="TaiKhoan" asp-action="DangNhap" style="color: #a9d6bb; font-weight: bold; text-decoration: none;">Đăng nhập ngay</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

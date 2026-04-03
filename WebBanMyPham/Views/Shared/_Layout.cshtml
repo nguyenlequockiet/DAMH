@@ -1,0 +1,245 @@
+﻿@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Lá Beauty</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #a9d6bb;
+            --secondary: #cfe8d5;
+            --warm-bg: #f5f0e8;
+            --text-main: #121714;
+            --text-sub: #638370;
+            --background-light: #ffffff;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-main);
+            background-color: var(--background-light);
+            overflow-x: hidden;
+        }
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 15px 0;
+            border-bottom: 1px solid #ebf0ed;
+        }
+
+        .brand-icon-box {
+            display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            background-color: rgba(169, 214, 187, 0.2);
+            color: var(--primary);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand:hover .brand-icon-box {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            color: var(--text-main) !important;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            color: var(--text-main) !important;
+            font-weight: 600;
+            margin: 0 15px;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: var(--primary) !important; }
+
+        .btn-cart-stitch {
+            background-color: var(--primary);
+            color: var(--text-main);
+            border-radius: 50px;
+            padding: 10px 24px;
+            font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .btn-cart-stitch:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(169, 214, 187, 0.5);
+            color: var(--text-main);
+        }
+        .cart-badge-small {
+            background-color: #ff4d4f;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            position: absolute;
+            top: -5px; right: -8px;
+        }
+        footer {
+            background-color: var(--warm-bg);
+            padding-top: 80px;
+            padding-bottom: 40px;
+        }
+        footer h5 { font-weight: 800; color: var(--text-main); margin-bottom: 24px; }
+        footer a { color: var(--text-sub); text-decoration: none; transition: 0.3s; font-weight: 500;}
+        footer a:hover { color: var(--primary); }
+        .btn-auth { font-weight: 700; font-size: 0.95rem; color: var(--text-main); text-decoration: none; }
+        .btn-auth:hover { color: var(--primary); }
+        .btn-register { background-color: var(--text-main); color: white; padding: 8px 20px; border-radius: 50px; text-decoration: none; font-weight: 700;}
+        .btn-register:hover { background-color: #333; color: white;}
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/TrangChu">
+                <div class="brand-icon-box">
+                    <span class="material-symbols-outlined fs-5">spa</span>
+                </div>
+                Lá Beauty
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="material-symbols-outlined fs-2">menu</span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/TrangChu">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="NuocHoa">Nước hoa</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="SonMoi">Son môi</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="SkinCare">Chăm sóc da</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="LienHe">Liên hệ</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-4 mt-3 mt-lg-0">
+                    
+                    <a asp-area="" asp-controller="GioHang" asp-action="Index" class="btn-cart-stitch position-relative" id="cart-icon">
+                        <span class="material-symbols-outlined" style="font-size: 22px;">shopping_bag</span>
+                        <span class="d-none d-sm-inline">Giỏ hàng</span>
+                        <span id="cart-badge" class="cart-badge-small" style="display:none;">0</span>
+                    </a>
+
+                    <div class="border-start ps-4" style="border-color: #ebf0ed !important;">
+                        @if (Context.Session.GetString("TenDangNhap") != null)
+                        {
+                            <div class="dropdown">
+                                <a class="text-decoration-none d-flex align-items-center gap-2 btn-auth" href="#" role="button" data-bs-toggle="dropdown">
+                                    <span class="material-symbols-outlined" style="color: var(--primary);">account_circle</span>
+                                    <span>@Context.Session.GetString("TenDangNhap")</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end mt-3 border-0 shadow-sm" style="border-radius: 15px;">
+                                    @if (Context.Session.GetString("VaiTro") == "Admin")
+                                    {
+                                        <li><a class="dropdown-item fw-bold text-success" asp-area="Admin" asp-controller="HomeAdmin" asp-action="Index">Quản trị Admin</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+                                    <li><a class="dropdown-item fw-medium" asp-area="" asp-controller="KhachHang" asp-action="DonHangCuaToi">Đơn hàng của tôi</a></li>
+                                    <li><a class="dropdown-item fw-medium" href="#">Hồ sơ cá nhân</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item fw-bold text-danger" asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat">Đăng xuất</a></li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center gap-3">
+                                <a asp-area="" asp-controller="TaiKhoan" asp-action="DangNhap" class="btn-auth">Đăng Nhập</a>
+                                <a asp-area="" asp-controller="TaiKhoan" asp-action="DangKy" class="btn-register">Đăng Ký</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 85px;"></div>
+
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-5 mb-lg-0 pe-lg-5">
+                    <a class="d-flex align-items-center gap-2 text-decoration-none mb-4" asp-area="" asp-controller="TrangChu" asp-action="Index">
+                        <div class="brand-icon-box" style="width: 32px; height: 32px;">
+                            <span class="material-symbols-outlined fs-6">spa</span>
+                        </div>
+                        <span class="fs-5 fw-bold" style="color: var(--text-main);">Lá Beauty</span>
+                    </a>
+                    <p class="small" style="color: var(--text-sub); line-height: 1.8;">Mang sự thanh bình của thiên nhiên vào thói quen hàng ngày của bạn.</p>
+                </div>
+                <div class="col-lg-3">
+                    <h5>Liên hệ</h5>
+                    <ul class="list-unstyled small" style="color: var(--text-sub);">
+                        <li class="d-flex gap-2"><span class="material-symbols-outlined fs-6">location_on</span> 123 Hoa Lan, Q.1, TP.HCM</li>
+                        <li class="d-flex gap-2"><span class="material-symbols-outlined fs-6">call</span> +84 123 456 789</li>
+                        <li class="d-flex gap-2"><span class="material-symbols-outlined fs-6">mail</span> hello@labeauty.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-5 small" style="border-color: #e2e8e5 !important; color: var(--text-sub);">
+                <span>&copy; 2026 Lá Beauty. Bảo lưu mọi quyền.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <script>
+        function themVaoGioAjax(maHang, btnElement) {
+            $.ajax({
+                url: '/GioHang/ThemVaoGio',
+                type: 'POST',
+                data: { maHang: maHang },
+                success: function (res) {
+                    $("#cart-badge").text(res.soLuong).show();
+                    flyToCart(btnElement);
+                },
+                error: function () { alert("Lỗi kết nối!"); }
+            });
+        }
+        function flyToCart(btnElement) {
+            var img = $(btnElement).closest('.card').find('img');
+            if(img.length === 0) img = $('.col-md-6 img').first();
+            if (img.length > 0) {
+                var cartIcon = $('#cart-icon');
+                var imgClone = img.clone().offset({ top: img.offset().top, left: img.offset().left })
+                    .css({ 'opacity': '0.8', 'position': 'absolute', 'height': '150px', 'width': '150px', 'z-index': '9999', 'border-radius': '50%' })
+                    .appendTo($('body'))
+                    .animate({ 'top': cartIcon.offset().top, 'left': cartIcon.offset().left, 'width': 20, 'height': 20 }, 1000, 'easeInOutExpo');
+
+                setTimeout(function () {
+                    cartIcon.effect("bounce", { times: 2 }, 300);
+                    imgClone.remove(); 
+                }, 1000);
+            }
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

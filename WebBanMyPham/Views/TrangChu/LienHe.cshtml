@@ -1,0 +1,197 @@
+﻿@{
+    ViewData["Title"] = "Liên Hệ";
+}
+
+@await Html.PartialAsync("_TrangChuButtons")
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --primary-pastel: #A8D5BA;
+        --primary-dark: #2C5F42;
+        --bg-soft: #f9fbfa;
+    }
+
+    body { background-color: var(--bg-soft); font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* Header trang trí */
+    .contact-header {
+        background-color: var(--primary-pastel);
+        color: var(--primary-dark);
+        padding: 3rem 0;
+        text-align: center;
+        border-bottom: 5px solid rgba(44, 95, 66, 0.1);
+    }
+
+    /* Thẻ liên hệ */
+    .contact-card {
+        background: white;
+        padding: 40px 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(168, 213, 186, 0.15);
+        text-align: center;
+        height: 100%;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(168, 213, 186, 0.3);
+    }
+
+    .contact-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(168, 213, 186, 0.3);
+    }
+
+    .icon-circle {
+        width: 70px;
+        height: 70px;
+        background-color: rgba(168, 213, 186, 0.2);
+        color: var(--primary-dark);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 25px auto;
+    }
+
+    .contact-title { font-weight: 800; color: var(--primary-dark); margin-bottom: 15px; }
+    .contact-text { color: #666; font-size: 0.95rem; margin-bottom: 5px; }
+    .highlight-text { color: var(--primary-dark); font-weight: 700; font-size: 1.1rem; }
+
+    /* Nút xem bản đồ */
+    .btn-map {
+        background-color: var(--primary-dark);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-size: 14px;
+        margin-top: 20px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .btn-map:hover {
+        background-color: #1e412d;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    /* Mạng xã hội */
+    .social-circle {
+        width: 45px; height: 45px;
+        border: 1.5px solid var(--primary-pastel);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center; justify-content: center;
+        color: var(--primary-dark);
+        margin: 0 8px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .social-circle:hover {
+        background-color: var(--primary-pastel);
+        color: var(--primary-dark);
+        transform: rotate(360deg);
+    }
+</style>
+
+<div class="contact-header">
+    <div class="container">
+        <h1 class="fw-bold text-uppercase m-0" style="letter-spacing: 2px;">Lá Beauty</h1>
+        <p class="m-0 mt-2 fw-medium opacity-75 italic">🌿 Vẻ đẹp thuần khiết từ thiên nhiên 🌿</p>
+    </div>
+</div>
+
+<div class="container py-5 mt-4">
+    <div class="row g-4 justify-content-center">
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="contact-card">
+                <div class="icon-circle">
+                    <i class="bi bi-telephone-heart"></i>
+                </div>
+                <h5 class="contact-title">Hotline</h5>
+                <p class="contact-text">Hỗ trợ tư vấn làm đẹp 24/7</p>
+                <p class="contact-text highlight-text">1900 123 456</p>
+                <p class="contact-text small">Zalo: 0999 888 777</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="contact-card">
+                <div class="icon-circle">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <h5 class="contact-title">Showroom</h5>
+                <p class="contact-text">Ghé thăm không gian của Lá</p>
+                <p class="contact-text highlight-text">123 Đường Hoa Lan, Q.1, TP.HCM</p>
+                
+                <button type="button" class="btn btn-map shadow-sm" data-bs-toggle="modal" data-bs-target="#mapModal">
+                    <i class="bi bi-map me-2"></i>Xem bản đồ
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="contact-card">
+                <div class="icon-circle">
+                    <i class="bi bi-envelope-paper-heart"></i>
+                </div>
+                <h5 class="contact-title">Email</h5>
+                <p class="contact-text">Gửi phản hồi cho chúng tôi</p>
+                <p class="contact-text highlight-text">hello@labeauty.vn</p>
+                <p class="contact-text small">Phản hồi trong vòng 2 giờ</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="contact-card">
+                <div class="icon-circle">
+                    <i class="bi bi-flower1"></i>
+                </div>
+                <h5 class="contact-title">Giờ Mở Cửa</h5>
+                <p class="contact-text">Luôn sẵn sàng phục vụ bạn</p>
+                <p class="contact-text highlight-text">Thứ 2-6: 09:00 - 21:00</p>
+                <p class="contact-text highlight-text">Thứ 7-CN: 08:30 - 22:00</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-5 pt-4">
+        <h5 class="fw-bold mb-4" style="color: var(--primary-dark)">Kết Nối Cùng Lá Beauty</h5>
+        <div class="d-flex justify-content-center">
+            <a href="#" class="social-circle shadow-sm"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="social-circle shadow-sm"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="social-circle shadow-sm"><i class="bi bi-tiktok"></i></a>
+            <a href="#" class="social-circle shadow-sm"><i class="bi bi-youtube"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mapModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0" style="background-color: var(--primary-pastel); color: var(--primary-dark);">
+                <h5 class="modal-title fw-bold"><i class="bi bi-geo-fill me-2"></i>Vị Trí Lá Beauty</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.460232428399!2d106.66518117573614!3d10.776019359197416!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f3ae3360b0b%3A0x7d018597305d2f62!2zMTEzIMSQLiBIb2EgTGFuLCBQaMaw4budbmcgMiwgUGjDuiBOaHXhuq1uLCBI4buTIENow60gTWluaCwgVmnhu4d0IE5hbQ!5e0!3m2!1svi!2s!4v1711612345678!5m2!1svi!2s" 
+                    width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <div class="w-100 d-flex justify-content-between align-items-center">
+                    <div class="small">
+                        <i class="bi bi-info-circle me-1 text-primary"></i> 123 Đường Hoa Lan, Quận 1, TP.HCM
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
